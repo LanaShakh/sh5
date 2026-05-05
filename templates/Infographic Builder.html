@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>It's AI — Infographic Builder</title>
+<style>
+:root {
+  --bg:    #EDF0FF; --acc: #7C93F7; --pos: #48B266; --neg: #E39099;
+  --t1:    #1A1F36; --t2:  #7A7A8C; --white: #FFFFFF;
+  --bdr:   rgba(124,147,247,0.18);
+  --f:     'Inter', system-ui, -apple-system, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--f); background: #0F1220; }
+body { display: flex; }
+
+/* ── PANEL ── */
+#panel { width: 262px; min-width: 262px; height: 100vh; overflow-y: auto; background: #fff; border-right: 1px solid #e0e4f7; flex-shrink: 0; transition: width .2s, min-width .2s; }
+#panel.hidden { width: 0; min-width: 0; overflow: hidden; }
+#pi { padding: 14px 13px 48px; min-width: 262px; }
+#pi h2 { font-size: 13px; font-weight: 700; color: var(--t1); margin-bottom: 12px; }
+#pi h3 { font-size: 10px; font-weight: 700; color: var(--acc); text-transform: uppercase; letter-spacing: .09em; margin: 14px 0 4px; }
+#pi label { display: block; font-size: 11px; color: var(--t2); margin: 6px 0 2px; }
+#pi input[type=text], #pi input[type=number], #pi select, #pi textarea {
+  width: 100%; padding: 4px 7px; border: 1px solid #dde0f5; border-radius: 6px;
+  font-size: 12px; font-family: var(--f); color: var(--t1); background: #f7f8ff; outline: none; resize: none;
+}
+#pi input:focus, #pi select:focus, #pi textarea:focus { border-color: var(--acc); }
+#pi .sep { height: 1px; background: #edf0ff; margin: 12px 0 2px; }
+#pi .row2 { display: flex; gap: 5px; }
+#pi .row2 > * { flex: 1; }
+.tsec { display: none; }
+.tsec.on { display: block; }
+.sub-sec { display: none; }
+.sub-sec.on { display: block; }
+
+/* ── CANVAS AREA ── */
+#ca { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+#cv {
+  width: 1200px; height: 675px; background: var(--bg);
+  transform-origin: center center; flex-shrink: 0;
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+}
+
+/* ── HEADER ── */
+.hdr { display: flex; align-items: flex-start; gap: 14px; padding: 34px 50px 0; flex-shrink: 0; }
+.hdr-bar { width: 5px; height: 46px; background: var(--acc); border-radius: 3px; flex-shrink: 0; margin-top: 3px; }
+.hdr-title { font-size: 32px; font-weight: 700; color: var(--t1); line-height: 1.15; letter-spacing: -.3px; }
+.hdr-sub { font-size: 16px; color: var(--t2); margin-top: 4px; line-height: 1.4; }
+/* 9-position logo slot */
+.logo-wrap {
+  position: absolute; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.logo-wrap[data-pos="tl"] { left: 40px;  top: 24px; }
+.logo-wrap[data-pos="tc"] { left: 50%;   top: 24px; transform: translateX(-50%); }
+.logo-wrap[data-pos="tr"] { right: 40px; top: 24px; }
+.logo-wrap[data-pos="ml"] { left: 40px;  top: 50%; transform: translateY(-50%); }
+.logo-wrap[data-pos="mc"] { left: 50%;   top: 50%; transform: translate(-50%,-50%); }
+.logo-wrap[data-pos="mr"] { right: 40px; top: 50%; transform: translateY(-50%); }
+.logo-wrap[data-pos="bl"] { left: 40px;  bottom: 24px; }
+.logo-wrap[data-pos="bc"] { left: 50%;   bottom: 24px; transform: translateX(-50%); }
+.logo-wrap[data-pos="br"] { right: 40px; bottom: 24px; }
+
+.logo-itsai {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--acc); font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+}
+.logo-itsai svg { display: block; }
+
+/* ── FOOTER ── */
+.ftr { text-align: center; padding: 0 50px 16px; flex-shrink: 0; }
+.ftr-b { font-size: 14px; font-weight: 700; color: var(--t1); margin-bottom: 3px; }
+.ftr-s { font-size: 12px; color: var(--t2); }
+
+/* ════════════════════════════════
+   TPL 1 — STAT CARDS
+════════════════════════════════ */
+#tpl1 { flex: 1; display: flex; align-items: stretch; padding: 16px 50px; gap: 18px; }
+.sc {
+  flex: 1; background: var(--white); border-radius: 13px;
+  border: 1px solid var(--bdr); border-top: 4px solid var(--acc);
+  padding: 28px 24px 26px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sc-ico { color: var(--acc); margin-bottom: 16px; opacity: .8; }
+.sc-hero { font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.sc-hero .a { color: var(--acc); }
+.sc-hero .p { color: var(--pos); }
+.sc-hero .n { color: var(--neg); }
+.sc-lbl { color: var(--t2); line-height: 1.5; margin-top: 10px; flex: 1; }
+.sc-bot { margin-top: auto; }
+.sc-div { height: 1px; background: var(--bdr); margin-bottom: 14px; }
+.sc-bot-badge .badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-weight: 600; padding: 4px 10px; border-radius: 20px;
+}
+.badge.p { background: rgba(72,178,102,.12); color: var(--pos); }
+.badge.n { background: rgba(227,144,153,.12); color: var(--neg); }
+.badge.w { background: rgba(246,220,153,.3); color: #8A6C00; }
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.br { display: flex; align-items: center; gap: 8px; }
+.bn { color: var(--t2); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bt { flex: 1; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.bf { height: 7px; background: var(--acc); border-radius: 3px; }
+.bp { font-weight: 600; color: var(--t1); text-align: right; flex-shrink: 0; }
+/* align variants */
+.sc.ac .sc-ico, .sc.ac .sc-hero, .sc.ac .sc-lbl, .sc.ac .sc-bot { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.sc.ar .sc-ico, .sc.ar .sc-hero, .sc.ar .sc-lbl, .sc.ar .sc-bot { text-align: right;  display: flex; flex-direction: column; align-items: flex-end; }
+.sc.ac .bars, .sc.ar .bars { width: 100%; }
+
+/* ════════════════════════════════
+   TPL 2 — COMPARISON
+════════════════════════════════ */
+#tpl2 { flex: 1; display: flex; flex-direction: column; padding: 14px 44px 0; }
+.cmp-hrow { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-shrink: 0; }
+.cmp-hcell { flex: 1; }
+.cmp-hlbl { font-size: 17px; font-weight: 700; color: var(--white); padding: 7px 18px; border-radius: 9px; display: inline-block; }
+.cmp-hlbl.lc { background: var(--acc); }
+.cmp-hlbl.rc { background: var(--t1); }
+.cmp-hmid { width: 150px; flex-shrink: 0; text-align: center; font-size: 11px; font-weight: 600; color: var(--t2); text-transform: uppercase; letter-spacing: .07em; }
+.cmp-body { flex: 1; display: flex; flex-direction: column; }
+.cmp-row { flex: 1; display: flex; align-items: stretch; gap: 12px; }
+.cmp-cell { flex: 1; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: var(--white); border-radius: 9px; margin: 4px 0; font-size: 13px; color: var(--t1); }
+.cmp-cell.right { flex-direction: row-reverse; }
+.cmp-cell-ico { color: var(--acc); flex-shrink: 0; }
+.cmp-mid { width: 150px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--t1); text-align: center; padding: 4px 0; }
+
+/* ════════════════════════════════
+   TPL 3 — TREND CHART
+════════════════════════════════ */
+#tpl3 { flex: 1; display: flex; flex-direction: column; padding: 10px 50px 0; }
+#chart-host { flex: 1; position: relative; min-height: 0; }
+
+/* ════════════════════════════════
+   TPL 4 — KEY INSIGHT
+════════════════════════════════ */
+#tpl4 { flex: 1; display: flex; align-items: stretch; padding: 16px 50px; gap: 24px; overflow: hidden; }
+.ki-left {
+  flex: 0 0 360px; background: var(--acc); border-radius: 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 30px 26px; text-align: center; position: relative; overflow: hidden;
+}
+.ki-left::before { content:''; position:absolute; width:260px; height:260px; border-radius:50%; border:1px solid rgba(255,255,255,.12); top:-80px; right:-80px; }
+.ki-left::after  { content:''; position:absolute; width:180px; height:180px; border-radius:50%; border:1px solid rgba(255,255,255,.1); bottom:-50px; left:-50px; }
+.ki-num { font-size: 86px; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -3px; position: relative; z-index: 1; }
+.ki-unit { font-size: 34px; font-weight: 700; color: rgba(255,255,255,.7); }
+.ki-caption { font-size: 15px; color: rgba(255,255,255,.85); margin-top: 10px; line-height: 1.4; position: relative; z-index: 1; max-width: 280px; }
+.ki-right { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden; min-width: 0; }
+.ki-title { font-size: 24px; font-weight: 700; color: var(--t1); line-height: 1.2; flex-shrink: 0; }
+.ki-desc { font-size: 13px; color: var(--t2); line-height: 1.6; flex-shrink: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+.ki-bullets { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; overflow: hidden; }
+.ki-bullet { display: flex; align-items: flex-start; gap: 10px; }
+.ki-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex-shrink: 0; margin-top: 5px; }
+.ki-btxt { font-size: 13px; color: var(--t1); line-height: 1.4; }
+.ki-metrics { display: flex; gap: 12px; flex-shrink: 0; }
+.ki-metric { flex: 1; background: var(--white); border-radius: 10px; border: 1px solid var(--bdr); padding: 11px 14px; overflow: hidden; }
+.ki-metric-num { font-size: 22px; font-weight: 700; color: var(--acc); }
+.ki-metric-lbl { font-size: 11px; color: var(--t2); margin-top: 2px; line-height: 1.3; }
+
+/* ════════════════════════════════
+   TPL 5 — BAR CHART
+════════════════════════════════ */
+#tpl5 { flex: 1; display: flex; flex-direction: column; padding: 16px 50px 0; gap: 0; }
+.bc-row { flex: 1; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--bdr); padding: 0 0 0; }
+.bc-row:last-child { border-bottom: none; }
+.bc-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+.bc-name { font-weight: 700; color: var(--t1); }
+.bc-desc { font-size: 12px; color: var(--t2); margin-left: 8px; flex: 1; }
+.bc-pct  { font-weight: 700; color: var(--acc); flex-shrink: 0; }
+.bc-track { width: 100%; background: #DDE3FF; border-radius: 5px; overflow: hidden; }
+.bc-fill  { height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--acc), #9AADF9); }
+</style>
+</head>
+<body>
+
+<!-- ══ PANEL ══ -->
+<div id="panel"><div id="pi">
+  <h2>✏️ Tweaks</h2>
+
+  <h3>Шаблон</h3>
+  <select id="tw-tpl">
+    <option value="1">1 — Stat Cards</option>
+    <option value="2">2 — Comparison</option>
+    <option value="3">3 — Trend Chart</option>
+    <option value="4">4 — Key Insight</option>
+    <option value="5">5 — Ranked List</option>
+  </select>
+
+  <div class="sep"></div>
+  <h3>Шапка</h3>
+  <label>Заголовок</label>
+  <input type="text" id="tw-ttl" value="AI Detection in 2025: Key Numbers">
+  <label>Подзаголовок</label>
+  <textarea id="tw-sub" rows="2">How AI-generated content is spreading — and what detectors catch</textarea>
+
+  <div class="sep"></div>
+  <h3>Логотип — позиция</h3>
+  <div id="logo-pos-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:#F0F2F8;border-radius:8px;width:90px;margin-top:4px">
+    <button data-lp="tl" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="tc" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="tr" onclick="setLP(this)" id="lp-tr" style="border:0;background:#7C93F7;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#fff;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="ml" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="mc" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="mr" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="bl" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="bc" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+    <button data-lp="br" onclick="setLP(this)" style="border:0;background:#fff;border-radius:4px;padding:0;cursor:pointer;height:22px;position:relative"><span style="width:6px;height:6px;border-radius:50%;background:#CDD2DF;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:block"></span></button>
+  </div>
+  <label>Bottom line</label>
+  <input type="text" id="tw-bot" value="Bottom line: [KEY TAKEAWAY IN ONE SENTENCE]">
+  <label>Источник</label>
+  <input type="text" id="tw-src" value="Source: [Source Name, Year]">
+
+  <!-- TPL 1 -->
+  <div class="tsec on" id="s1">
+    <div class="sep"></div><h3>Карточки — стиль</h3>
+    <label>Размер цифры (px)</label>
+    <input type="number" id="c-fsh" value="88" min="28" max="140">
+    <label>Размер подписи (px)</label>
+    <input type="number" id="c-fsl" value="13" min="10" max="20">
+    <label>Выравнивание</label>
+    <select id="c-align">
+      <option value="">По левому краю</option>
+      <option value="ac">По центру</option>
+      <option value="ar">По правому краю</option>
+    </select>
+
+    <div class="sep"></div><h3>Нижний блок</h3>
+    <label>Карточка 1 — тип</label>
+    <select id="c1-bot"><option value="none">Нет</option><option value="badge">Бейдж</option><option value="bars">Бары</option></select>
+    <div class="sub-sec" id="c1-bot-badge">
+      <label>Текст / тип</label>
+      <div class="row2"><input type="text" id="c1b" value="[TREND]"><select id="c1bt"><option value="p">Зел.</option><option value="n">Кр.</option><option value="w">Жёлт.</option></select></div>
+    </div>
+    <div class="sub-sec" id="c1-bot-bars">
+      <label>Бар 1 (название / %)</label>
+      <div class="row2"><input type="text" id="a1n1" value="Item A"><input type="number" id="a1p1" value="70" min="0" max="100"></div>
+      <label>Бар 2</label>
+      <div class="row2"><input type="text" id="a1n2" value="Item B"><input type="number" id="a1p2" value="45" min="0" max="100"></div>
+      <label>Бар 3</label>
+      <div class="row2"><input type="text" id="a1n3" value="Item C"><input type="number" id="a1p3" value="20" min="0" max="100"></div>
+    </div>
+
+    <label style="margin-top:10px">Карточка 2 — тип</label>
+    <select id="c2-bot"><option value="none">Нет</option><option value="badge">Бейдж</option><option value="bars">Бары</option></select>
+    <div class="sub-sec" id="c2-bot-badge">
+      <label>Текст / тип</label>
+      <div class="row2"><input type="text" id="c2b" value="[TREND]"><select id="c2bt"><option value="p">Зел.</option><option value="n">Кр.</option><option value="w">Жёлт.</option></select></div>
+    </div>
+    <div class="sub-sec" id="c2-bot-bars">
+      <label>Бар 1</label>
+      <div class="row2"><input type="text" id="b1n" value="ChatGPT"><input type="number" id="b1p" value="60" min="0" max="100"></div>
+      <label>Бар 2</label>
+      <div class="row2"><input type="text" id="b2n" value="Gemini"><input type="number" id="b2p" value="25" min="0" max="100"></div>
+      <label>Бар 3</label>
+      <div class="row2"><input type="text" id="b3n" value="Meta AI"><input type="number" id="b3p" value="15" min="0" max="100"></div>
+    </div>
+
+    <label style="margin-top:10px">Карточка 3 — тип</label>
+    <select id="c3-bot"><option value="none">Нет</option><option value="badge">Бейдж</option><option value="bars">Бары</option></select>
+    <div class="sub-sec" id="c3-bot-badge">
+      <label>Текст / тип</label>
+      <div class="row2"><input type="text" id="c3b" value="[TREND]"><select id="c3bt"><option value="p">Зел.</option><option value="n">Кр.</option><option value="w">Жёлт.</option></select></div>
+    </div>
+    <div class="sub-sec" id="c3-bot-bars">
+      <label>Метрика A</label>
+      <div class="row2"><input type="text" id="m1n" value="Precision"><input type="number" id="m1p" value="92" min="0" max="100"></div>
+      <label>Метрика B</label>
+      <div class="row2"><input type="text" id="m2n" value="False pos."><input type="number" id="m2p" value="8" min="0" max="100"></div>
+    </div>
+
+    <div class="sep"></div><h3>Карточка 1</h3>
+    <label>Цифра</label><input type="text" id="c1h" value="XX%">
+    <label>Подпись</label><input type="text" id="c1l" value="of online content will be AI-generated by end of 2025">
+
+    <div class="sep"></div><h3>Карточка 2</h3>
+    <label>Цифра</label><input type="text" id="c2h" value="XXM">
+    <label>Подпись</label><input type="text" id="c2l" value="monthly AI-generated texts scanned globally">
+
+    <div class="sep"></div><h3>Карточка 3</h3>
+    <label>Цифра</label><input type="text" id="c3h" value="XX%">
+    <label>Подпись</label><input type="text" id="c3l" value="detection accuracy across all tested models">
+  </div>
+
+  <!-- TPL 2 -->
+  <div class="tsec" id="s2">
+    <div class="sep"></div><h3>Заголовки колонок</h3>
+    <label>Левая</label><input type="text" id="cHl" value="AI-Generated">
+    <label>Правая</label><input type="text" id="cHr" value="Human-Written">
+    <div class="sep"></div><h3>Строки</h3>
+    <label>Критерий 1</label><input type="text" id="cr1" value="Consistency">
+    <div class="row2"><input type="text" id="cl1" value="Very uniform"><input type="text" id="cR1" value="Natural variation"></div>
+    <label>Критерий 2</label><input type="text" id="cr2" value="Creativity">
+    <div class="row2"><input type="text" id="cl2" value="Pattern-based"><input type="text" id="cR2" value="Original ideas"></div>
+    <label>Критерий 3</label><input type="text" id="cr3" value="Speed">
+    <div class="row2"><input type="text" id="cl3" value="Instant output"><input type="text" id="cR3" value="Hours or days"></div>
+    <label>Критерий 4</label><input type="text" id="cr4" value="Errors">
+    <div class="row2"><input type="text" id="cl4" value="Hallucinations"><input type="text" id="cR4" value="Factual slips"></div>
+  </div>
+
+  <!-- TPL 3 -->
+  <div class="tsec" id="s3">
+    <div class="sep"></div><h3>График</h3>
+    <label>Подпись оси Y</label><input type="text" id="yLbl" value="AI content share, %">
+    <label>Мин. оси Y</label><input type="number" id="yMin" value="0">
+    <label>Макс. оси Y (0 = авто)</label><input type="number" id="yMax" value="0">
+    <label>Точки (метка:значение, по строкам)</label>
+    <textarea id="chartD" rows="8">2019:5
+2020:12
+2021:21
+2022:35
+2023:52
+2024:68
+2025:82</textarea>
+  </div>
+
+  <!-- TPL 4 -->
+  <div class="tsec" id="s4">
+    <div class="sep"></div><h3>Главная цифра</h3>
+    <label>Число</label><input type="text" id="ki-num" value="94">
+    <label>Единица</label><input type="text" id="ki-unit" value="%">
+    <label>Подпись</label><input type="text" id="ki-cap" value="average detection accuracy across all models tested in 2025">
+    <div class="sep"></div><h3>Правая часть</h3>
+    <label>Заголовок</label><input type="text" id="ki-title" value="Why it's AI leads in AI detection">
+    <label>Описание</label><textarea id="ki-desc" rows="3">Our multi-model ensemble approach analyses over 47 linguistic and structural markers to identify AI-generated content with industry-leading precision.</textarea>
+    <label>Тезис 1</label><input type="text" id="ki-b1" value="Supports GPT-4o, Claude 3.5, Gemini 1.5 and more">
+    <label>Тезис 2</label><input type="text" id="ki-b2" value="Under 4% false-positive rate on human text">
+    <label>Тезис 3</label><input type="text" id="ki-b3" value="Real-time API with 200ms average response time">
+    <div class="sep"></div><h3>Плитки с метриками</h3>
+    <label>Показывать плитки</label>
+    <select id="ki-show-m">
+      <option value="1">Да</option>
+      <option value="0">Нет</option>
+    </select>
+    <label>Метрика 1 — число / подпись</label>
+    <div class="row2"><input type="text" id="ki-m1n" value="47"><input type="text" id="ki-m1l" value="linguistic markers analysed"></div>
+    <label>Метрика 2 — число / подпись</label>
+    <div class="row2"><input type="text" id="ki-m2n" value="200ms"><input type="text" id="ki-m2l" value="average API response time"></div>
+  </div>
+
+  <!-- TPL 5 -->
+  <div class="tsec" id="s5">
+    <div class="sep"></div><h3>Bar Chart</h3>
+    <label>Размер названия (px)</label><input type="number" id="rk-fs" value="16" min="12" max="24">
+    <label>Высота бара (px)</label><input type="number" id="rk-bh" value="22" min="8" max="48">
+    <div class="sep"></div>
+    <label>№1 — название / описание / %</label>
+    <input type="text" id="r1n" value="ChatGPT (GPT-4o)">
+    <div class="row2"><input type="text" id="r1d" value="OpenAI"><input type="number" id="r1p" value="94"></div>
+    <label>№2 — название / описание / %</label>
+    <input type="text" id="r2n" value="Claude 3.5 Sonnet">
+    <div class="row2"><input type="text" id="r2d" value="Anthropic"><input type="number" id="r2p" value="91"></div>
+    <label>№3 — название / описание / %</label>
+    <input type="text" id="r3n" value="Gemini 1.5 Pro">
+    <div class="row2"><input type="text" id="r3d" value="Google DeepMind"><input type="number" id="r3p" value="87"></div>
+    <label>№4 — название / описание / %</label>
+    <input type="text" id="r4n" value="Llama 3.1 70B">
+    <div class="row2"><input type="text" id="r4d" value="Meta AI"><input type="number" id="r4p" value="79"></div>
+    <label>№5 — название / описание / %</label>
+    <input type="text" id="r5n" value="Mistral Large">
+    <div class="row2"><input type="text" id="r5d" value="Mistral AI"><input type="number" id="r5p" value="74"></div>
+  </div>
+
+</div></div><!-- /panel -->
+
+<!-- ══ CANVAS ══ -->
+<div id="ca"><div id="cv">
+
+  <header class="hdr">
+    <div class="hdr-bar"></div>
+    <div>
+      <div class="hdr-title" id="el-ttl">AI Detection in 2025: Key Numbers</div>
+      <div class="hdr-sub"   id="el-sub">How AI-generated content is spreading — and what detectors catch</div>
+    </div>
+  </header>
+
+  <div class="logo-wrap" id="logo-wrap" data-pos="tr">
+    <div class="logo-itsai" aria-label="It's AI">
+      <span>It's</span>
+      <svg width="44" height="28" viewBox="0 0 88 56" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="44" cy="28" r="18" fill="none"/>
+        <path d="M44 2v8"/>
+        <path d="M44 46v8"/>
+        <path d="M14 28H6"/>
+        <path d="M82 28h-8"/>
+        <text x="44" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="18" fill="currentColor" stroke="none">AI</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- TPL 1 -->
+  <div id="tpl1">
+    <div class="sc" id="sc1">
+      <svg class="sc-ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <div class="sc-hero" id="c1-h">XX<span class="a">%</span></div>
+      <div class="sc-lbl"  id="c1-l">of online content will be AI-generated by end of 2025</div>
+      <div class="sc-bot" id="sc1-bot" style="display:none"></div>
+    </div>
+    <div class="sc" id="sc2">
+      <svg class="sc-ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      <div class="sc-hero" id="c2-h">XX<span class="a">M</span></div>
+      <div class="sc-lbl"  id="c2-l">monthly AI-generated texts scanned globally</div>
+      <div class="sc-bot" id="sc2-bot" style="display:none"></div>
+    </div>
+    <div class="sc" id="sc3">
+      <svg class="sc-ico" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div class="sc-hero" id="c3-h"><span class="p">XX</span><span class="a">%</span></div>
+      <div class="sc-lbl"  id="c3-l">detection accuracy across all tested models</div>
+      <div class="sc-bot" id="sc3-bot" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- TPL 2 -->
+  <div id="tpl2" style="display:none">
+    <div class="cmp-hrow">
+      <div class="cmp-hcell"><span class="cmp-hlbl lc" id="cmp-lh">AI-Generated</span></div>
+      <div class="cmp-hmid">Criterion</div>
+      <div class="cmp-hcell" style="text-align:right"><span class="cmp-hlbl rc" id="cmp-rh">Human-Written</span></div>
+    </div>
+    <div class="cmp-body" id="cmp-body"></div>
+  </div>
+
+  <!-- TPL 3 -->
+  <div id="tpl3" style="display:none">
+    <div id="chart-host"></div>
+  </div>
+
+  <!-- TPL 4 -->
+  <div id="tpl4" style="display:none">
+    <div class="ki-left">
+      <div class="ki-num"><span id="ki-n">94</span><span class="ki-unit" id="ki-u">%</span></div>
+      <div class="ki-caption" id="ki-c">average detection accuracy across all models tested in 2025</div>
+    </div>
+    <div class="ki-right">
+      <div class="ki-title" id="ki-t">Why it's AI leads in AI detection</div>
+      <div class="ki-desc"  id="ki-d">Our multi-model ensemble approach analyses over 47 linguistic and structural markers to identify AI-generated content with industry-leading precision.</div>
+      <div class="ki-bullets">
+        <div class="ki-bullet"><div class="ki-dot"></div><div class="ki-btxt" id="ki-bt1">Supports GPT-4o, Claude 3.5, Gemini 1.5 and more</div></div>
+        <div class="ki-bullet"><div class="ki-dot"></div><div class="ki-btxt" id="ki-bt2">Under 4% false-positive rate on human text</div></div>
+        <div class="ki-bullet"><div class="ki-dot"></div><div class="ki-btxt" id="ki-bt3">Real-time API with 200ms average response time</div></div>
+      </div>
+      <div class="ki-metrics" id="ki-metrics">
+        <div class="ki-metric"><div class="ki-metric-num" id="ki-mn1">47</div><div class="ki-metric-lbl" id="ki-ml1">linguistic markers analysed</div></div>
+        <div class="ki-metric"><div class="ki-metric-num" id="ki-mn2">200ms</div><div class="ki-metric-lbl" id="ki-ml2">average API response time</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TPL 5 -->
+  <div id="tpl5" style="display:none">
+    <div id="rk-wrap"></div>
+  </div>
+
+  <footer class="ftr">
+    <div class="ftr-b" id="el-bot">Bottom line: [KEY TAKEAWAY IN ONE SENTENCE]</div>
+    <div class="ftr-s" id="el-src">Source: [Source Name, Year]</div>
+  </footer>
+
+</div></div><!-- /canvas -->
+
+<script>
+(function(){
+var cv=document.getElementById('cv'), ca=document.getElementById('ca');
+function scale(){ var aw=ca.clientWidth-32, ah=ca.clientHeight-24, s=Math.min(aw/1200,ah/675,1); cv.style.transform='scale('+s+')'; }
+scale(); window.addEventListener('resize',scale);
+
+var panel=document.getElementById('panel');
+window.addEventListener('message',function(e){
+  if(!e.data) return;
+  if(e.data.type==='__activate_edit_mode')  { panel.classList.remove('hidden'); scale(); }
+  if(e.data.type==='__deactivate_edit_mode'){ panel.classList.add('hidden');    scale(); }
+});
+window.parent.postMessage({type:'__edit_mode_available'},'*');
+
+function q(id){ return document.getElementById(id); }
+function on(id,fn){ var el=q(id); if(el) el.addEventListener('input',function(){ fn(this.value); }); }
+function pct(v){ return Math.min(100,Math.max(0,parseFloat(v)||0)); }
+function num(v,d){ var n=parseFloat(v); return isNaN(n)?d:n; }
+
+// base
+on('tw-ttl',function(v){ q('el-ttl').textContent=v; });
+on('tw-sub', function(v){ q('el-sub').textContent=v; });
+on('tw-bot', function(v){ q('el-bot').textContent=v; });
+on('tw-src', function(v){ q('el-src').textContent=v; });
+
+// logo position grid
+window.setLP = function(btn) {
+  var pos = btn.getAttribute('data-lp');
+  document.querySelectorAll('#logo-pos-grid button').forEach(function(b){
+    var dot = b.querySelector('span');
+    b.style.background = '#fff'; dot.style.background = '#CDD2DF';
+  });
+  btn.style.background = 'var(--acc)';
+  btn.querySelector('span').style.background = '#fff';
+  q('logo-wrap').setAttribute('data-pos', pos);
+};
+
+// template switch
+function switchTpl(n){
+  ['tpl1','tpl2','tpl3','tpl4','tpl5'].forEach(function(id,i){ q(id).style.display=i===n-1?'flex':'none'; });
+  ['s1','s2','s3','s4','s5'].forEach(function(id,i){ q(id).classList.toggle('on',i===n-1); });
+  if(n===2) renderCmp();
+  if(n===3) renderChart();
+  if(n===5) renderRk();
+}
+on('tw-tpl',function(v){ switchTpl(parseInt(v)); });
+
+// ── TPL1 ──────────────────────────────────────
+var BADGE_ICO = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function renderOneCardBot(ci) {
+  var type = q('c'+ci+'-bot').value;
+  var bot  = q('sc'+ci+'-bot');
+  // sub-sec visibility
+  var bs = q('c'+ci+'-bot-badge'), bb = q('c'+ci+'-bot-bars');
+  if (bs) bs.classList.toggle('on', type==='badge');
+  if (bb) bb.classList.toggle('on', type==='bars');
+  if (type==='none') { bot.style.display='none'; bot.innerHTML=''; return; }
+  bot.style.display='';
+  var html='<div class="sc-div"></div>';
+  if (type==='badge') {
+    var bt=q('c'+ci+'bt').value, btxt=q('c'+ci+'b').value;
+    html+='<div class="sc-bot-badge"><div class="badge '+bt+'">'+BADGE_ICO+'<span>'+btxt+'</span></div></div>';
+  } else {
+    var barSets=[
+      [['a1n1','a1p1'],['a1n2','a1p2'],['a1n3','a1p3']],
+      [['b1n','b1p'],['b2n','b2p'],['b3n','b3p']],
+      [['m1n','m1p'],['m2n','m2p']]
+    ];
+    html+='<div class="sc-bot-bars"><div class="bars">';
+    var fl=num(q('c-fsl').value,13);
+    barSets[ci-1].forEach(function(bar){
+      var nm=q(bar[0]).value, pc=pct(q(bar[1]).value);
+      html+='<div class="br"><div class="bn" style="font-size:'+fl+'px;width:'+(fl*5.5)+'px">'+nm+'</div><div class="bt"><div class="bf" style="width:'+pc+'%"></div></div><div class="bp" style="font-size:'+fl+'px">'+pc+'%</div></div>';
+    });
+    html+='</div></div>';
+  }
+  bot.innerHTML=html;
+}
+
+function renderCardBot() { [1,2,3].forEach(renderOneCardBot); }
+
+function applyCardStyle(){
+  var fsh=num(q('c-fsh').value,66);
+  var fsl=num(q('c-fsl').value,13);
+  var al=q('c-align').value;
+  ['sc1','sc2','sc3'].forEach(function(id){ q(id).className='sc'+(al?' '+al:''); });
+  document.querySelectorAll('.sc-hero').forEach(function(el){ el.style.fontSize=fsh+'px'; });
+  document.querySelectorAll('.sc-lbl').forEach(function(el){ el.style.fontSize=fsl+'px'; });
+  renderCardBot(); // re-render all bots with updated font sizes
+}
+on('c-fsh', applyCardStyle);
+on('c-fsl', applyCardStyle);
+on('c-align',applyCardStyle);
+// per-card bottom type
+[1,2,3].forEach(function(ci){
+  on('c'+ci+'-bot', function(){ renderOneCardBot(ci); });
+});
+['c1b','c1bt','c2b','c2bt','c3b','c3bt','a1n1','a1p1','a1n2','a1p2','a1n3','a1p3','b1n','b1p','b2n','b2p','b3n','b3p','m1n','m1p','m2n','m2p'].forEach(function(id){
+  var el=q(id); if(!el) return;
+  // figure out which card this belongs to and re-render just that card
+  el.addEventListener('input', function(){
+    if(['c1b','c1bt','a1n1','a1p1','a1n2','a1p2','a1n3','a1p3'].indexOf(id)>=0) renderOneCardBot(1);
+    else if(['c2b','c2bt','b1n','b1p','b2n','b2p','b3n','b3p'].indexOf(id)>=0) renderOneCardBot(2);
+    else renderOneCardBot(3);
+  });
+});
+
+on('c1h',function(v){ q('c1-h').innerHTML=v; });
+on('c1l',function(v){ q('c1-l').textContent=v; });
+on('c2h',function(v){ q('c2-h').innerHTML=v; });
+on('c2l',function(v){ q('c2-l').textContent=v; });
+on('c3h',function(v){ q('c3-h').innerHTML=v; });
+on('c3l',function(v){ q('c3-l').textContent=v; });
+
+// ── TPL2 ──────────────────────────────────────
+var cmpI=[
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>'
+];
+function renderCmp(){
+  q('cmp-lh').textContent=q('cHl').value;
+  q('cmp-rh').textContent=q('cHr').value;
+  var rows=[[q('cl1').value,q('cr1').value,q('cR1').value],[q('cl2').value,q('cr2').value,q('cR2').value],[q('cl3').value,q('cr3').value,q('cR3').value],[q('cl4').value,q('cr4').value,q('cR4').value]];
+  q('cmp-body').innerHTML=rows.map(function(r,i){
+    return '<div class="cmp-row"><div class="cmp-cell"><span class="cmp-cell-ico">'+cmpI[i]+'</span>'+r[0]+'</div><div class="cmp-mid">'+r[1]+'</div><div class="cmp-cell right">'+r[2]+'<span class="cmp-cell-ico">'+cmpI[i]+'</span></div></div>';
+  }).join('');
+}
+['cHl','cHr','cr1','cl1','cR1','cr2','cl2','cR2','cr3','cl3','cR3','cr4','cl4','cR4'].forEach(function(id){ on(id,renderCmp); });
+
+// ── TPL3 ──────────────────────────────────────
+function parseCD(){
+  return (q('chartD').value||'').trim().split('\n').map(function(l){
+    var p=l.split(':'); return {label:(p[0]||'').trim(),val:parseFloat(p[1])||0};
+  }).filter(function(d){return d.label;});
+}
+function renderChart(){
+  var host=q('chart-host');
+  // fill actual available height: canvas 675 - hdr ~92px - ftr ~46px - tpl3 padding 10px ≈ 527px
+  var W=1100, H=Math.round(675-92-46-10);
+  host.style.height=H+'px';
+  var data=parseCD(); if(!data.length) return;
+  var pL=60,pR=28,pT=22,pB=50;
+  var vals=data.map(function(d){return d.val;});
+  var yMn=num(q('yMin').value,0);
+  var yMxI=num(q('yMax').value,0);
+  var yMx=yMxI>0?yMxI:Math.ceil(Math.max.apply(null,vals)*1.2/10)*10;
+  var cW=W-pL-pR, cH=H-pT-pB, n=data.length;
+  function xp(i){return pL+(i/(n-1))*cW;}
+  function yp(v){return pT+cH-((v-yMn)/(yMx-yMn))*cH;}
+  var g='', gc=5;
+  for(var i=0;i<=gc;i++){
+    var gv=yMn+(yMx-yMn)*i/gc, gy=yp(gv);
+    g+='<line x1="'+pL+'" y1="'+gy+'" x2="'+(W-pR)+'" y2="'+gy+'" stroke="#D0D5F5" stroke-width="1"/>';
+    g+='<text x="'+(pL-8)+'" y="'+(gy+4)+'" text-anchor="end" style="font:12px Inter,sans-serif;fill:#7A7A8C">'+Math.round(gv)+'</text>';
+  }
+  var pts=data.map(function(d,i){return xp(i)+','+yp(d.val);});
+  var lp='M'+pts.join(' L');
+  var ap='M'+xp(0)+','+yp(yMn)+' L'+pts.join(' L')+' L'+xp(n-1)+','+yp(yMn)+' Z';
+  var dots=data.map(function(d,i){return '<circle cx="'+xp(i)+'" cy="'+yp(d.val)+'" r="5.5" fill="#7C93F7" stroke="#fff" stroke-width="2.5"/>';}).join('');
+  var xl=data.map(function(d,i){return '<text x="'+xp(i)+'" y="'+(H-pB+20)+'" text-anchor="middle" style="font:12px Inter,sans-serif;fill:#7A7A8C">'+d.label+'</text>';}).join('');
+  function callout(i,d){
+    var cx=xp(i),cy=yp(d.val),lbl=d.val+'%',bw=54,bh=26,bx=cx-bw/2;
+    var above=i>0, by=above?cy-bh-12:cy+12;
+    var ly1=above?cy:by+bh, ly2=above?by+bh:cy;
+    return '<line x1="'+cx+'" y1="'+ly1+'" x2="'+cx+'" y2="'+ly2+'" stroke="#7C93F7" stroke-width="1.5" stroke-dasharray="3,3"/>'+
+      '<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" rx="7" fill="#7C93F7"/>'+
+      '<text x="'+cx+'" y="'+(by+17)+'" text-anchor="middle" style="font:700 12px Inter,sans-serif;fill:#fff">'+lbl+'</text>';
+  }
+  var yL=q('yLbl').value;
+  host.innerHTML='<svg width="'+W+'" height="'+H+'" style="display:block">'+
+    '<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7C93F7" stop-opacity=".22"/><stop offset="100%" stop-color="#7C93F7" stop-opacity="0"/></linearGradient></defs>'+
+    g+'<path d="'+ap+'" fill="url(#ag)"/><path d="'+lp+'" fill="none" stroke="#7C93F7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
+    dots+xl+
+    '<line x1="'+pL+'" y1="'+pT+'" x2="'+pL+'" y2="'+(H-pB)+'" stroke="#D0D5F5" stroke-width="1"/>'+
+    callout(0,data[0])+callout(n-1,data[n-1])+
+    '<text x="14" y="'+(pT+cH/2)+'" text-anchor="middle" style="font:11px Inter,sans-serif;fill:#7A7A8C" transform="rotate(-90,14,'+(pT+cH/2)+')">'+yL+'</text></svg>';
+}
+['chartD','yMin','yMax','yLbl'].forEach(function(id){ on(id,renderChart); });
+
+// ── TPL4 ──────────────────────────────────────
+function renderKI(){
+  q('ki-n').textContent=q('ki-num').value;
+  q('ki-u').textContent=q('ki-unit').value;
+  q('ki-c').textContent=q('ki-cap').value;
+  q('ki-t').textContent=q('ki-title').value;
+  q('ki-d').textContent=q('ki-desc').value;
+  q('ki-bt1').textContent=q('ki-b1').value;
+  q('ki-bt2').textContent=q('ki-b2').value;
+  q('ki-bt3').textContent=q('ki-b3').value;
+  q('ki-mn1').textContent=q('ki-m1n').value;
+  q('ki-ml1').textContent=q('ki-m1l').value;
+  q('ki-mn2').textContent=q('ki-m2n').value;
+  q('ki-ml2').textContent=q('ki-m2l').value;
+  q('ki-metrics').style.display=q('ki-show-m').value==='1'?'flex':'none';
+}
+['ki-num','ki-unit','ki-cap','ki-title','ki-desc','ki-b1','ki-b2','ki-b3','ki-m1n','ki-m1l','ki-m2n','ki-m2l','ki-show-m'].forEach(function(id){ on(id,renderKI); });
+
+// ── TPL5 ──────────────────────────────────────
+function renderRk(){
+  var items=[1,2,3,4,5].map(function(i){ return {n:q('r'+i+'n').value,d:q('r'+i+'d').value,p:pct(q('r'+i+'p').value),i:i}; });
+  var maxP=Math.max.apply(null,items.map(function(d){return d.p;}));
+  var fs=num(q('rk-fs').value,16);
+  var bh=num(q('rk-bh').value,22);
+  var wrap=q('rk-wrap');
+  wrap.style.cssText='display:flex;flex-direction:column;flex:1';
+  wrap.innerHTML=items.map(function(it){
+    var bfw=maxP>0?(it.p/maxP*100):0;
+    var opacity=0.35+0.65*(it.p/(maxP||1));
+    return '<div class="bc-row">'+
+      '<div class="bc-head">'+
+        '<span class="bc-name" style="font-size:'+fs+'px">'+it.n+'</span>'+
+        '<span class="bc-desc" style="font-size:'+(fs-3)+'px">'+it.d+'</span>'+
+        '<span class="bc-pct"  style="font-size:'+(fs+2)+'px">'+it.p+'%</span>'+
+      '</div>'+
+      '<div class="bc-track" style="height:'+bh+'px">'+
+        '<div class="bc-fill" style="width:'+bfw+'%;opacity:'+opacity+'"></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+['r1n','r1d','r1p','r2n','r2d','r2p','r3n','r3d','r3p','r4n','r4d','r4p','r5n','r5d','r5p','rk-fs','rk-bh'].forEach(function(id){ on(id,renderRk); });
+
+// ── INIT ──────────────────────────────────────
+applyCardStyle();
+renderCardBot();
+renderCmp();
+renderChart();
+renderKI();
+renderRk();
+})();
+</script>
+</body>
+</html>
